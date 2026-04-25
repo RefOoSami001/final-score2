@@ -8,3 +8,104 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface FetchGradesRequest {
+  /**
+   * National ID (English digits only)
+   * @minLength 1
+   */
+  username: string;
+  /**
+   * Portal password
+   * @minLength 1
+   */
+  password: string;
+}
+
+export interface Course {
+  course_name: string;
+  grade: string;
+  max_score: number;
+  total_score: number;
+  percentage: number;
+}
+
+export interface Semester {
+  first_semester: Course[];
+  second_semester: Course[];
+}
+
+export interface GradesByYear {
+  First: Semester;
+  Second: Semester;
+  Third: Semester;
+  Fourth: Semester;
+  Fifth: Semester;
+}
+
+export interface YearPercentages {
+  first_semester: string;
+  second_semester: string;
+  total: string;
+}
+
+export interface PercentagesByYear {
+  [key: string]: YearPercentages;
+}
+
+export interface GradeDistribution {
+  excellent: number;
+  very_good: number;
+  good: number;
+  pass: number;
+  fail: number;
+}
+
+export interface YearStat {
+  percentage: number;
+  courses_count: number;
+  average: number;
+}
+
+export interface SemesterAverage {
+  percentage: number;
+  courses_count: number;
+}
+
+export interface SubjectHighlight {
+  name: string;
+  percentage: number;
+  grade: string;
+}
+
+export type StatisticsYearStatistics = { [key: string]: YearStat };
+
+export type StatisticsAverageBySemester = { [key: string]: SemesterAverage };
+
+export interface Statistics {
+  total_courses: number;
+  total_years: number;
+  overall_percentage: number;
+  gpa: number;
+  grade_distribution: GradeDistribution;
+  year_statistics: StatisticsYearStatistics;
+  average_by_semester: StatisticsAverageBySemester;
+  best_subject?: SubjectHighlight | null;
+  worst_subject?: SubjectHighlight | null;
+}
+
+export interface GradesResponse {
+  name: string;
+  student_code: string;
+  /** Optimized student photo as a data URL (or null if unavailable) */
+  img_data_url?: string | null;
+  grades_by_year: GradesByYear;
+  percentages_by_year: PercentagesByYear;
+  statistics: Statistics;
+  /** Special congratulations message for specific users */
+  congrats_message?: string | null;
+}
+
+export interface ErrorResponse {
+  error: string;
+}

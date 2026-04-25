@@ -6,4 +6,19 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./course";
+export * from "./errorResponse";
+export * from "./fetchGradesRequest";
+export * from "./gradeDistribution";
+export * from "./gradesByYear";
+export * from "./gradesResponse";
 export * from "./healthStatus";
+export * from "./percentagesByYear";
+export * from "./semester";
+export * from "./semesterAverage";
+export * from "./statistics";
+export * from "./statisticsAverageBySemester";
+export * from "./statisticsYearStatistics";
+export * from "./subjectHighlight";
+export * from "./yearPercentages";
+export * from "./yearStat";

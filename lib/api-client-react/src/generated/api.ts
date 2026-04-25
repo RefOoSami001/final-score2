@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ErrorResponse,
+  FetchGradesRequest,
+  GradesResponse,
+  HealthStatus,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +107,90 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Authenticates the student against the Minia University portal and returns their grades, profile, statistics, and percentages by year/semester.
+ * @summary Fetch student grades from Minia University portal
+ */
+export const getFetchGradesUrl = () => {
+  return `/api/grades`;
+};
+
+export const fetchGrades = async (
+  fetchGradesRequest: FetchGradesRequest,
+  options?: RequestInit,
+): Promise<GradesResponse> => {
+  return customFetch<GradesResponse>(getFetchGradesUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(fetchGradesRequest),
+  });
+};
+
+export const getFetchGradesMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof fetchGrades>>,
+    TError,
+    { data: BodyType<FetchGradesRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof fetchGrades>>,
+  TError,
+  { data: BodyType<FetchGradesRequest> },
+  TContext
+> => {
+  const mutationKey = ["fetchGrades"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof fetchGrades>>,
+    { data: BodyType<FetchGradesRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return fetchGrades(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FetchGradesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof fetchGrades>>
+>;
+export type FetchGradesMutationBody = BodyType<FetchGradesRequest>;
+export type FetchGradesMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Fetch student grades from Minia University portal
+ */
+export const useFetchGrades = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof fetchGrades>>,
+    TError,
+    { data: BodyType<FetchGradesRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof fetchGrades>>,
+  TError,
+  { data: BodyType<FetchGradesRequest> },
+  TContext
+> => {
+  return useMutation(getFetchGradesMutationOptions(options));
+};

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FinalScore{% endblock %}</title>
+    
+    <!-- Google Fonts - Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='modern.css') }}">
+    
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4278964551573678" crossorigin="anonymous"></script>
+    
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-background text-foreground font-cairo antialiased">
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-message fixed top-0 left-0 right-0 z-50 bg-destructive text-destructive-foreground px-4 py-3 text-center shadow-lg animate-slide-down">
+                {{ messages[0] }}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    {% block content %}{% endblock %}
+    
+    {% block scripts %}{% endblock %}
+    
+    <script>
+        // Auto-hide flash messages
+        setTimeout(function() {
+            const flashMsg = document.querySelector('.flash-message');
+            if (flashMsg) {
+                flashMsg.style.opacity = '0';
+                setTimeout(() => flashMsg.remove(), 300);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
