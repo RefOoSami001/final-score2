@@ -27,7 +27,22 @@ export const FetchGradesBody = zod.object({
 
 export const FetchGradesResponse = zod.object({
   name: zod.string(),
+  full_name: zod
+    .string()
+    .describe("Full student name (all parts) as returned by the portal"),
   student_code: zod.string(),
+  faculty: zod
+    .union([zod.string(), zod.null()])
+    .optional()
+    .describe("Faculty \/ college name in Arabic (if available)"),
+  department: zod
+    .union([zod.string(), zod.null()])
+    .optional()
+    .describe("Department \/ specialization in Arabic (if available)"),
+  program: zod
+    .union([zod.string(), zod.null()])
+    .optional()
+    .describe("Academic program \/ level (if available)"),
   img_data_url: zod
     .union([zod.string(), zod.null()])
     .optional()

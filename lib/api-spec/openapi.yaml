@@ -258,8 +258,26 @@ components:
       properties:
         name:
           type: string
+        full_name:
+          type: string
+          description: Full student name (all parts) as returned by the portal
         student_code:
           type: string
+        faculty:
+          oneOf:
+            - type: string
+            - type: "null"
+          description: Faculty / college name in Arabic (if available)
+        department:
+          oneOf:
+            - type: string
+            - type: "null"
+          description: Department / specialization in Arabic (if available)
+        program:
+          oneOf:
+            - type: string
+            - type: "null"
+          description: Academic program / level (if available)
         img_data_url:
           oneOf:
             - type: string
@@ -278,6 +296,7 @@ components:
           description: Special congratulations message for specific users
       required:
         - name
+        - full_name
         - student_code
         - grades_by_year
         - percentages_by_year

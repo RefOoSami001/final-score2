@@ -11,7 +11,15 @@ import type { Statistics } from "./statistics";
 
 export interface GradesResponse {
   name: string;
+  /** Full student name (all parts) as returned by the portal */
+  full_name: string;
   student_code: string;
+  /** Faculty / college name in Arabic (if available) */
+  faculty?: string | null;
+  /** Department / specialization in Arabic (if available) */
+  department?: string | null;
+  /** Academic program / level (if available) */
+  program?: string | null;
   /** Optimized student photo as a data URL (or null if unavailable) */
   img_data_url?: string | null;
   grades_by_year: GradesByYear;

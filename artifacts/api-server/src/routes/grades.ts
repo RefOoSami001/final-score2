@@ -222,15 +222,10 @@ router.post("/grades", async (req, res) => {
       param2: JSON.stringify({ UUID }),
     },
     jar,
-  ).then(
-    (r) =>
-      r.json() as Promise<
-        Array<{ Name?: string; ImgUrl?: string; Code?: string }>
-      >,
-  );
+  ).then((r) => r.json() as Promise<Array<Record<string, unknown>>>);
 
   let gradesJson: unknown[];
-  let userArr: Array<{ Name?: string; ImgUrl?: string; Code?: string }>;
+  let userArr: Array<Record<string, unknown>>;
   try {
     [gradesJson, userArr] = await Promise.all([gradesPromise, userPromise]);
   } catch (err) {
@@ -244,9 +239,50 @@ router.post("/grades", async (req, res) => {
     return;
   }
 
-  const fullName = (userArr[0]?.Name ?? "").split("|")[0] ?? "";
-  const studentCode = userArr[0]?.Code ?? "";
-  const imgUrlRaw = userArr[0]?.ImgUrl ?? "";
+  const u = userArr[0] ?? {};
+  const pickStr = (...keys: string[]): string | null => {
+    for (const k of keys) {
+      const v = u[k];
+      if (typeof v === "string") {
+        const cleaned = v.split("|")[0]?.trim() ?? "";
+        if (cleaned) return cleaned;
+      }
+    }
+    return null;
+  };
+
+  const fullName = pickStr("Name") ?? "";
+  const studentCode = pickStr("Code") ?? "";
+  const imgUrlRaw =
+    typeof u["ImgUrl"] === "string" ? (u["ImgUrl"] as string) : "";
+
+  const faculty = pickStr(
+    "FacName",
+    "FacultyName",
+    "CollegeName",
+    "Faculty",
+    "ScopeName",
+    "Branch",
+  );
+  const department = pickStr(
+    "DepName",
+    "DepartmentName",
+    "Department",
+    "SpecName",
+    "Specialization",
+    "Major",
+    "MajorName",
+  );
+  const program = pickStr(
+    "ProgramName",
+    "Program",
+    "DegreeName",
+    "Degree",
+    "Stage",
+    "StageName",
+    "Level",
+    "LevelName",
+  );
 
   // 5. Optimized image fetch (best-effort)
   let imgDataUrl: string | null = null;
@@ -386,7 +422,11 @@ router.post("/grades", async (req, res) => {
 
   const responsePayload: GradesResponse = {
     name: fullName.split(" ").slice(0, 2).join(" "),
+    full_name: fullName,
     student_code: studentCode,
+    faculty,
+    department,
+    program,
     img_data_url: imgDataUrl,
     grades_by_year: gradesByYear,
     percentages_by_year: percentagesByYear,
